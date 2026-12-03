@@ -1,12 +1,11 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { setMode } from "@/lib/theme";
 
 export function ThemeToggle() {
   function toggle() {
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
-    window.localStorage.setItem("theme", next ? "dark" : "light");
+    setMode(document.documentElement.classList.contains("dark") ? "light" : "dark");
   }
 
   return (
@@ -14,7 +13,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       className="inline-flex size-9 items-center justify-center rounded-md text-muted transition-colors hover:text-foreground"
-      aria-label="Toggle theme"
+      aria-label="Toggle dark mode"
     >
       <Moon className="theme-icon-moon size-4" aria-hidden />
       <Sun className="theme-icon-sun size-4" aria-hidden />

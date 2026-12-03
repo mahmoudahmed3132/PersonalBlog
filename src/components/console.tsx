@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { KeyboardEvent, ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { certifications } from "@/lib/resume-data";
 import { siteConfig } from "@/lib/site-config";
+import { PALETTES, isPalette, setMode, setPalette } from "@/lib/theme";
 
 export const OPEN_CONSOLE_EVENT = "console:open";
 
@@ -35,7 +36,8 @@ const HELP: [string, string][] = [
   ["open <n>", "open post n from `posts`"],
   ["certs", "certifications"],
   ["contact", "how to reach me"],
-  ["theme [light|dark]", "switch theme"],
+  ["theme [light|dark]", "switch light/dark"],
+  ["theme <palette>", "sumi, casefile or mono"],
   ["uname -a", "what this site runs on"],
   ["history", "previous commands"],
   ["clear", "clear the screen"],
@@ -50,12 +52,6 @@ function isTypingTarget(target: EventTarget | null) {
   return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
 }
 
-function setTheme(mode: "light" | "dark") {
-  document.documentElement.classList.toggle("dark", mode === "dark");
-  try {
-    window.localStorage.setItem("theme", mode);
-  } catch {}
-}
 
 export function Console({ posts }: { posts: Post[] }) {
   const router = useRouter();
@@ -215,8 +211,17 @@ export function Console({ posts }: { posts: Post[] }) {
         );
         return;
       case "theme": {
+        if (isPalette(arg)) {
+          setPalette(arg);
+          print("out", `palette: ${arg}`);
+          return;
+        }
+        if (arg && arg !== "light" && arg !== "dark") {
+          print("err", `theme: unknown option '${arg}'. Try light, dark, ${PALETTES.map((p) => p.id).join(", ")}.`);
+          return;
+        }
         const mode = arg === "light" || arg === "dark" ? arg : document.documentElement.classList.contains("dark") ? "light" : "dark";
-        setTheme(mode);
+        setMode(mode);
         print("out", `theme: ${mode}`);
         return;
       }

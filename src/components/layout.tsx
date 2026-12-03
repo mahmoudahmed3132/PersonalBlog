@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CommandPalette } from "@/components/command-palette";
 import { OPEN_CONSOLE_EVENT } from "@/components/console";
+import { PalettePicker } from "@/components/palette-picker";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { assetPath } from "@/lib/asset-path";
 import { siteConfig } from "@/lib/site-config";
@@ -21,18 +22,25 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-background">
       <div className="mx-auto grid h-[var(--header-h)] w-full max-w-[1180px] grid-cols-[1fr_auto] content-center gap-y-3 px-5 sm:px-8 md:grid-cols-12 md:items-center">
-        <Link href="/" className="leading-tight md:col-span-3">
-          <span className="block text-[0.95rem] font-semibold tracking-tight">{siteConfig.name}</span>
-          <span className="hidden text-xs text-muted md:block">{siteConfig.tagline}</span>
+        <Link href="/" className="flex items-center gap-2.5 leading-tight md:col-span-3">
+          {/* A hanko-style seal: م for Mahmoud, in the one accent colour. */}
+          <span className="seal" aria-hidden>
+            م
+          </span>
+          <span>
+            <span className="block text-[0.95rem] font-semibold tracking-tight">{siteConfig.name}</span>
+            <span className="hidden text-xs text-muted md:block">{siteConfig.tagline}</span>
+          </span>
         </Link>
 
         <div className="flex items-center justify-end md:order-last md:col-span-2">
           <CommandPalette />
+          <PalettePicker />
           <ThemeToggle />
         </div>
 
         <nav
-          className="col-span-2 grid grid-cols-5 gap-2 text-sm md:col-span-7 md:gap-4 lg:text-[0.95rem]"
+          className="col-span-2 flex justify-between text-[0.9rem] md:col-span-7 md:grid md:grid-cols-5 md:gap-4 md:text-sm lg:text-[0.95rem]"
           aria-label="Main"
         >
           {siteConfig.nav.map((item, index) => {
@@ -46,8 +54,8 @@ export function Header() {
                   active ? "text-foreground" : "text-foreground/75 hover:text-foreground"
                 }`}
               >
-                <span className="font-mono text-[0.65rem] tabular-nums text-muted">{pad(index + 1)}</span>
-                <span className={active ? "underline decoration-1 underline-offset-[6px]" : ""}>{item.label}</span>
+                <span className="hidden font-mono text-[0.65rem] tabular-nums text-muted md:block lg:inline">{pad(index + 1)}</span>
+                <span className={active ? "underline decoration-accent decoration-2 underline-offset-[7px]" : ""}>{item.label}</span>
               </Link>
             );
           })}
@@ -102,7 +110,7 @@ export function Footer() {
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8">
         <div className="grid gap-6 py-14 md:grid-cols-12">
           <p className="label md:col-span-3">Colophon</p>
-          <p className="max-w-2xl text-2xl font-semibold leading-tight tracking-tight sm:text-3xl md:col-span-9">
+          <p className="display max-w-2xl text-2xl font-semibold leading-tight tracking-tight sm:text-3xl md:col-span-9">
             Notes on detection engineering, incident response, and the systems around them. Written from Cairo.
           </p>
         </div>
@@ -148,7 +156,7 @@ export function Footer() {
         <dl className="grid grid-cols-1 gap-6 border-t border-border py-8 text-sm sm:grid-cols-3 md:grid-cols-12">
           <div className="md:col-span-3 md:col-start-4">
             <dt className="label">Type</dt>
-            <dd className="mt-1.5 text-muted">Geist and Geist Mono</dd>
+            <dd className="mt-1.5 text-muted">Newsreader, Geist and Geist Mono</dd>
           </div>
           <div className="md:col-span-3">
             <dt className="label">Grid</dt>

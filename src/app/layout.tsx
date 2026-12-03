@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader, Noto_Naskh_Arabic } from "next/font/google";
 import Script from "next/script";
 import { Footer, Header } from "@/components/layout";
 import { Console } from "@/components/console";
@@ -11,6 +11,22 @@ const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
   display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-newsreader",
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+/* Only the header seal (م) uses this; Arabic subset, not preloaded. */
+const naskh = Noto_Naskh_Arabic({
+  subsets: ["arabic"],
+  weight: "700",
+  variable: "--font-naskh",
+  display: "swap",
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
@@ -113,11 +129,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme="sumi"
+      className={`${geist.variable} ${geistMono.variable} ${newsreader.variable} ${naskh.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <Script id="theme-init" strategy="beforeInteractive">
-          {"try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d)}catch(e){}"}
+          {"try{var e=document.documentElement,t=localStorage.getItem('theme'),p=localStorage.getItem('palette');e.classList.toggle('dark',t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches);if(p==='casefile'||p==='mono')e.dataset.theme=p}catch(x){}"}
         </Script>
         <Script
           id="person-jsonld"

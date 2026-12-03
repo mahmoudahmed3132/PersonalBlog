@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { PageHeader, Row } from "@/components/ui";
+import { BlogIndex } from "@/components/blog-index";
+import { PageHeader } from "@/components/ui";
+import { techniqueName } from "@/lib/attack";
 import { formatDate, getAllBlogPosts, postHref } from "@/lib/blog";
 import { siteConfig } from "@/lib/site-config";
 
@@ -11,11 +13,11 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   const posts = getAllBlogPosts();
-  const years = new Map<string, typeof posts>();
-  for (const post of posts) {
-    const year = post.publishedAt.slice(0, 4);
-    years.set(year, [...(years.get(year) ?? []), post]);
-  }
+  const counts = new Map<string, number>();
+  for (const post of posts) for (const id of post.attack) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const techniques = [...counts.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, count]) => ({ id, name: techniqueName(id), count }));
 
   return (
     <>
@@ -36,28 +38,19 @@ export default function BlogPage() {
         </p>
       </PageHeader>
 
-      <div className="space-y-14">
-        {[...years.entries()].map(([year, items]) => (
-          <section key={year} aria-label={`Posts from ${year}`}>
-            <h2 className="border-b border-border pb-3 text-sm tabular-nums text-muted">{year}</h2>
-            <ul>
-              {items.map((post) => (
-                <Row
-                  key={post.slug}
-                  href={postHref(post)}
-                  title={
-                    <>
-                      {post.title}
-                      {post.externalUrl ? <span className="font-normal text-muted"> ↗</span> : null}
-                    </>
-                  }
-                  meta={formatDate(post.publishedAt).replace(/,?\s*\d{4}$/, "")}
-                />
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <BlogIndex
+        techniques={techniques}
+        posts={posts.map((post) => ({
+          slug: post.slug,
+          title: post.title,
+          href: postHref(post),
+          external: Boolean(post.externalUrl),
+          publishedAt: post.publishedAt,
+          date: formatDate(post.publishedAt).replace(/,?\s*\d{4}$/, ""),
+          caseId: post.caseId,
+          attack: post.attack,
+        }))}
+      />
     </>
   );
 }
