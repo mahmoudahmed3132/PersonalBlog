@@ -27,7 +27,7 @@ export function Section({
     <section className="mt-24 scroll-mt-28 border-t border-rule pt-6 sm:mt-32" id={id}>
       <div className="grid gap-y-4 md:grid-cols-12 md:gap-x-6">
         <div className="md:col-span-3">
-          {number ? <p className="font-mono text-xs tabular-nums">{String(number).padStart(2, "0")}</p> : null}
+          {number ? <p className="font-mono text-xs tabular-nums text-accent">{String(number).padStart(2, "0")}</p> : null}
           {eyebrow ? <p className="label mt-1">{eyebrow}</p> : null}
         </div>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 md:col-span-9">
@@ -112,9 +112,12 @@ export function Card({
 
 export function TagList({ tags }: { tags: readonly string[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-[0.8rem] text-foreground/70">
       {tags.map((tag) => (
-        <li key={tag}>#{tag.toLowerCase().replace(/\s+/g, "-")}</li>
+        <li key={tag}>
+          <span className="text-accent">#</span>
+          {tag.toLowerCase().replace(/\s+/g, "-")}
+        </li>
       ))}
     </ul>
   );
@@ -136,7 +139,7 @@ export function Row({
   const content = (
     <>
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-        <span className="font-medium decoration-foreground/30 underline-offset-4 group-hover:underline">
+        <span className="font-medium decoration-foreground/30 decoration-accent underline-offset-4 group-hover:underline">
           {title}
         </span>
         {meta ? <span className="shrink-0 text-sm tabular-nums text-muted">{meta}</span> : null}

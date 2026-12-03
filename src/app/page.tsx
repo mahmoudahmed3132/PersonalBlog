@@ -3,11 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
 import { InkHero, type HeroLayer } from "@/components/ink-hero";
-import { CertificationList, Indent, Section } from "@/components/ui";
+import { Indent, Section } from "@/components/ui";
 import { assetPath } from "@/lib/asset-path";
 import { formatDate, getAllBlogPosts, postHref, type BlogPost } from "@/lib/blog";
 import { importedProjects } from "@/lib/generated-projects";
-import { certifications, credentialsProfileUrl, resumeExperience } from "@/lib/resume-data";
+import { certifications, resumeExperience } from "@/lib/resume-data";
 import { developmentLinks, personalLinks, siteConfig } from "@/lib/site-config";
 import { speakingEvents } from "@/lib/speaking-data";
 
@@ -98,9 +98,8 @@ export default function HomePage() {
 
   const index = [
     { value: posts.length, label: "Posts" },
-    { value: speakingEvents.length, label: "Talks" },
     { value: importedProjects.length, label: "Projects" },
-    { value: certifications.length, label: "Certifications" },
+    { value: certifications.length, label: "Certifications", href: "/resume#certifications" },
     { value: firstYear, label: "First post" },
   ];
 
@@ -187,11 +186,19 @@ export default function HomePage() {
       {/* Index */}
       <div className="mt-20 grid gap-y-6 border-t border-rule pt-5 md:grid-cols-12 md:gap-x-6">
         <p className="label md:col-span-2">Index</p>
-        <dl className="grid grid-cols-3 gap-y-6 sm:grid-cols-5 md:col-span-10">
+        <dl className="grid grid-cols-2 gap-y-6 sm:grid-cols-4 md:col-span-10">
           {index.map((item) => (
             <div key={item.label} className="flex flex-col-reverse justify-end border-l border-border pl-3 sm:pl-4">
               <dt className="label mt-1">{item.label}</dt>
-              <dd className="text-4xl font-semibold tabular-nums tracking-tighter sm:text-5xl">{item.value}</dd>
+              <dd className="display text-4xl font-semibold tabular-nums tracking-tighter sm:text-5xl">
+                {"href" in item && item.href ? (
+                  <Link href={item.href} className="decoration-accent decoration-2 underline-offset-8 hover:underline">
+                    {item.value}
+                  </Link>
+                ) : (
+                  item.value
+                )}
+              </dd>
             </div>
           ))}
         </dl>
@@ -211,7 +218,7 @@ export default function HomePage() {
               <li key={pick.slug} className="border-b border-border last:border-b-0">
                 <PostLink post={pick.post} className="group grid grid-cols-[2.5rem_1fr] gap-x-4 py-5 sm:grid-cols-[3rem_1fr_auto]">
                   <span className="font-mono text-xs tabular-nums text-muted">{pad(i + 1)}</span>
-                  <span className="text-lg font-semibold leading-snug tracking-tight decoration-1 underline-offset-4 group-hover:underline sm:text-xl">
+                  <span className="text-lg font-semibold leading-snug tracking-tight decoration-1 decoration-accent underline-offset-4 group-hover:underline sm:text-xl">
                     {pick.post.title}
                   </span>
                   <span className="label col-start-2 mt-2 sm:col-start-3 sm:mt-0 sm:pt-1.5">{pick.kicker}</span>
@@ -235,7 +242,7 @@ export default function HomePage() {
         {latest ? (
           <Indent>
             <PostLink post={latest} className="group block">
-              <h3 className="text-4xl font-bold leading-[1.05] tracking-tighter decoration-2 underline-offset-[6px] group-hover:underline sm:text-5xl">
+              <h3 className="text-4xl font-bold leading-[1.05] tracking-tighter decoration-2 decoration-accent underline-offset-[6px] group-hover:underline sm:text-5xl">
                 {latest.title}
               </h3>
               <p className="mt-5 max-w-2xl text-lg leading-8 text-secondary">{latest.description}</p>
@@ -250,7 +257,7 @@ export default function HomePage() {
                   <p className="label">
                     {formatDate(post.publishedAt)} · {postKicker(post)}
                   </p>
-                  <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-tight decoration-1 underline-offset-4 group-hover:underline">
+                  <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-tight decoration-1 decoration-accent underline-offset-4 group-hover:underline">
                     {post.title}
                     {post.externalUrl ? <span className="font-normal text-muted"> ↗</span> : null}
                   </h3>
@@ -265,7 +272,7 @@ export default function HomePage() {
                   <li key={post.slug} className="border-b border-border">
                     <PostLink post={post} className="group grid grid-cols-[2.5rem_1fr] gap-x-4 py-4 sm:grid-cols-[3rem_1fr_auto]">
                       <span className="font-mono text-xs tabular-nums text-muted">{pad(i + 4)}</span>
-                      <span className="font-medium decoration-1 underline-offset-4 group-hover:underline">
+                      <span className="font-medium decoration-1 decoration-accent underline-offset-4 group-hover:underline">
                         {post.title}
                         {post.externalUrl ? <span className="font-normal text-muted"> ↗</span> : null}
                       </span>
@@ -281,8 +288,35 @@ export default function HomePage() {
         ) : null}
       </Section>
 
-      {/* 02 Speaking */}
-      <Section number={2} title="Speaking" eyebrow={talk.date} action={{ label: "All talks", href: "/speaking" }}>
+      {/* 02 Work — numbers match the header nav: 01 Writing, 02 Work, 03 Speaking, 04 Projects. */}
+      <Section number={2} title="Work" eyebrow="Fintech & managed security" action={{ label: "Full history", href: "/work" }}>
+        <Indent>
+          <ol className="border-t border-rule">
+            {resumeExperience.map((item, i) => (
+              <li key={`${item.company}-${item.role}`} className="border-b border-border">
+                <a
+                  href={item.companyUrl}
+                  className="group grid grid-cols-[2.5rem_1fr] gap-x-4 py-5 sm:grid-cols-[3rem_1fr_auto]"
+                >
+                  <span className="font-mono text-xs tabular-nums text-muted">{pad(i + 1)}</span>
+                  <span>
+                    <span className="block text-lg font-semibold tracking-tight decoration-1 decoration-accent underline-offset-4 group-hover:underline">
+                      {item.role}
+                    </span>
+                    <span className="text-sm text-muted">{item.company}</span>
+                  </span>
+                  <span className="label col-start-2 mt-2 tabular-nums sm:col-start-3 sm:mt-1.5">
+                    {item.period.replace(" - ", " – ")}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </Indent>
+      </Section>
+
+      {/* 03 Speaking */}
+      <Section number={3} title="Speaking" eyebrow={talk.date} action={{ label: "All talks", href: "/speaking" }}>
         <Indent>
           <Link href={talk.postSlug ? `/blog/${talk.postSlug}` : "/speaking"} className="group block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -296,7 +330,7 @@ export default function HomePage() {
             />
             <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:gap-10">
               <div>
-                <h3 className="text-2xl font-semibold tracking-tight decoration-1 underline-offset-4 group-hover:underline sm:text-3xl">
+                <h3 className="text-2xl font-semibold tracking-tight decoration-1 decoration-accent underline-offset-4 group-hover:underline sm:text-3xl">
                   “{talk.talkTitle}”
                 </h3>
                 <p className="mt-3 max-w-2xl leading-7 text-secondary">
@@ -307,33 +341,6 @@ export default function HomePage() {
               <p className="label sm:pt-2">{talk.event}</p>
             </div>
           </Link>
-        </Indent>
-      </Section>
-
-      {/* 03 Experience */}
-      <Section number={3} title="Experience" eyebrow="Fintech & managed security" action={{ label: "Full history", href: "/work" }}>
-        <Indent>
-          <ol className="border-t border-rule">
-            {resumeExperience.map((item, i) => (
-              <li key={`${item.company}-${item.role}`} className="border-b border-border">
-                <a
-                  href={item.companyUrl}
-                  className="group grid grid-cols-[2.5rem_1fr] gap-x-4 py-5 sm:grid-cols-[3rem_1fr_auto]"
-                >
-                  <span className="font-mono text-xs tabular-nums text-muted">{pad(i + 1)}</span>
-                  <span>
-                    <span className="block text-lg font-semibold tracking-tight decoration-1 underline-offset-4 group-hover:underline">
-                      {item.role}
-                    </span>
-                    <span className="text-sm text-muted">{item.company}</span>
-                  </span>
-                  <span className="label col-start-2 mt-2 tabular-nums sm:col-start-3 sm:mt-1.5">
-                    {item.period.replace(" - ", " – ")}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
         </Indent>
       </Section>
 
@@ -358,11 +365,9 @@ export default function HomePage() {
                 <p className="mt-3 text-sm leading-6 text-secondary">{project.tagline}</p>
               </div>
               <div className="md:col-span-3 md:text-right">
-                <a
-                  href={`https://github.com/mahmoudahmed3132/${project.name}`}
-                  className="btn-outline inline-block px-4 py-2.5 font-mono text-sm"
-                >
-                  {project.name} ↗
+                <a href={`https://github.com/mahmoudahmed3132/${project.name}`} className="link font-mono text-sm">
+                  {project.name}
+                  <span className="text-accent"> ↗</span>
                 </a>
               </div>
             </div>
@@ -370,24 +375,11 @@ export default function HomePage() {
         </div>
       </Section>
 
-      {/* 05 Certifications */}
-      <Section
-        number={5}
-        title="Certifications"
-        id="certifications"
-        eyebrow={`${certifications.length} credentials`}
-        actions={credentialsProfileUrl ? [{ label: "Verify on Credly", href: credentialsProfileUrl, external: true }] : undefined}
-      >
-        <Indent>
-          <CertificationList items={certifications} />
-        </Indent>
-      </Section>
-
-      {/* 06 Now */}
-      <Section number={6} title="Now" eyebrow="Get in touch">
+      {/* Now: unnumbered, it isn't a nav destination. */}
+      <Section title="Now" eyebrow="Get in touch">
         <div className="grid gap-12 md:grid-cols-12 md:gap-x-6">
           <div className="md:col-span-5 md:col-start-4">
-            <p className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+            <p className="display text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
               Building detections and running incident response at Kashier, and open to senior security and detection
               engineering work.
             </p>

@@ -1,25 +1,76 @@
 @import "tailwindcss";
 
-/* Monochrome palette. "accent" is kept as a token for existing pages but is
-   deliberately ink-coloured — the only colour on the site comes from photos. */
-:root {
-  --background: #ffffff;
-  --foreground: #111111;
-  --muted: #6e6e73;
-  --muted-foreground: #6e6e73;
-  --border: #ebebeb;
-  --surface: #ffffff;
-  --card: #ffffff;
-  --subtle: #f6f6f6;
-  --accent: #111111;
-  --accent-strong: #000000;
-  --accent-soft: rgba(0, 0, 0, 0.04);
-  --code-bg: #f6f6f6;
-  --rule: #111111;
-  /* Hero art palette: fixed in both themes, the illustration is a physical print. */
+/* ---------- Themes ----------
+   Three palettes, each with a light and a dark variant:
+     sumi      (default) the hero's paper and ink carried through the whole site,
+               one vermilion seal colour, serif display type.
+     casefile  incident-report feel: mono metadata, amber accent, post IDs and TLP marks.
+     mono      the original monochrome editorial look on a warm off-white.
+   html[data-theme] picks the palette, html.dark picks the variant. The inline
+   script in layout.tsx sets both before first paint. */
+:root,
+[data-theme="sumi"] {
+  --background: #f2ede2;
+  --foreground: #141210;
+  --muted: #6f675b;
+  --muted-foreground: #6f675b;
+  --border: color-mix(in srgb, #141210 13%, transparent);
+  --surface: #f2ede2;
+  --card: #f6f2e9;
+  --subtle: #e9e3d5;
+  --accent: #b8321f;
+  --accent-strong: #962715;
+  --accent-soft: color-mix(in srgb, #b8321f 8%, transparent);
+  --code-bg: #e9e3d5;
+  --rule: #141210;
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-prose: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --display-weight: 500;
+  --display-tracking: -0.02em;
+  /* Hero art palette: fixed in all themes, the illustration is a physical print. */
   --paper: #f2ede2;
   --ink: #141210;
   --header-h: 6.5rem;
+}
+
+[data-theme="casefile"] {
+  --background: #f4f3ef;
+  --foreground: #16181a;
+  --muted: #62666b;
+  --muted-foreground: #62666b;
+  --border: #dcdad3;
+  --surface: #f4f3ef;
+  --card: #fbfaf7;
+  --subtle: #eae8e1;
+  --accent: #a85a00;
+  --accent-strong: #884800;
+  --accent-soft: color-mix(in srgb, #a85a00 9%, transparent);
+  --code-bg: #eae8e1;
+  --rule: #16181a;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-prose: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 600;
+  --display-tracking: -0.03em;
+}
+
+[data-theme="mono"] {
+  --background: #fafaf7;
+  --foreground: #111111;
+  --muted: #6e6e73;
+  --muted-foreground: #6e6e73;
+  --border: #e8e8e3;
+  --surface: #fafaf7;
+  --card: #ffffff;
+  --subtle: #f1f1ec;
+  --accent: #111111;
+  --accent-strong: #000000;
+  --accent-soft: rgba(0, 0, 0, 0.04);
+  --code-bg: #f1f1ec;
+  --rule: #111111;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-prose: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 650;
+  --display-tracking: -0.035em;
 }
 
 @media (min-width: 768px) {
@@ -47,7 +98,41 @@
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
-.dark {
+/* Night ink: warm black, paper-coloured type, the seal brightened for contrast. */
+.dark,
+.dark[data-theme="sumi"] {
+  --background: #121110;
+  --foreground: #e6dfd0;
+  --muted: #988f80;
+  --muted-foreground: #988f80;
+  --border: color-mix(in srgb, #e6dfd0 13%, transparent);
+  --surface: #121110;
+  --card: #1a1816;
+  --subtle: #1c1a17;
+  --accent: #e0573f;
+  --accent-strong: #f06a52;
+  --accent-soft: color-mix(in srgb, #e0573f 12%, transparent);
+  --code-bg: #1c1a17;
+  --rule: #cfc7b6;
+}
+
+.dark[data-theme="casefile"] {
+  --background: #0c0e0f;
+  --foreground: #e4e6e3;
+  --muted: #8a908c;
+  --muted-foreground: #8a908c;
+  --border: #23282a;
+  --surface: #0c0e0f;
+  --card: #121517;
+  --subtle: #15191b;
+  --accent: #f0a63a;
+  --accent-strong: #ffbb55;
+  --accent-soft: color-mix(in srgb, #f0a63a 12%, transparent);
+  --code-bg: #15191b;
+  --rule: #c9cdc9;
+}
+
+.dark[data-theme="mono"] {
   --background: #0e0e0e;
   --foreground: #ededed;
   --muted: #8e8e93;
@@ -61,6 +146,39 @@
   --accent-soft: rgba(255, 255, 255, 0.05);
   --code-bg: #161616;
   --rule: #d9d9d9;
+}
+
+/* Display type: serif headings in Sumi, sans in the others. The family sits in
+   the base layer so a font-mono utility on a heading still wins; the Sumi weight
+   and tracking are unlayered so they override font-bold / tracking-tighter. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  .display {
+    font-family: var(--font-display);
+  }
+}
+
+[data-theme="sumi"] :is(h1, h2, h3),
+[data-theme="sumi"] .display {
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+}
+
+/* Theme-only fragments (Case File post IDs, TLP marks). */
+.casefile-only {
+  display: none;
+}
+
+[data-theme="casefile"] .casefile-only {
+  display: revert;
+}
+
+/* Case File: small-caps labels go monospace, like a report header. */
+[data-theme="casefile"] .label {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
 }
 
 html {
@@ -92,7 +210,7 @@ body {
 }
 
 ::selection {
-  background: var(--foreground);
+  background: var(--accent);
   color: var(--background);
 }
 
@@ -120,7 +238,7 @@ main {
 }
 
 .link:hover {
-  text-decoration-color: var(--foreground);
+  text-decoration-color: var(--accent);
 }
 
 /* ---------- Buttons ---------- */
@@ -275,8 +393,25 @@ main {
 /* Phones: the headline sits over the art, so drop the scene below the buttons
    (the waist fade and grass absorb the crop) and keep the notes out of the type. */
 @media (max-width: 767px) {
+  /* Phones: size the section to the copy plus a band of art instead of a full
+     viewport, and scale the canvas to the width so the figure and the front of
+     the car both fit. The empty paper between the buttons and the art is gone. */
+  .ink-hero {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .ink-copy {
+    padding-bottom: 88vw;
+  }
+
   .ink-canvas {
-    bottom: -26cqh;
+    left: 60%;
+    width: 190cqw;
+    height: calc(190cqw * 9 / 16);
+    transform: translateX(-60%);
+    bottom: -2cqw;
   }
 
   .music-note {
@@ -307,10 +442,25 @@ main {
   }
 }
 
-/* Dark theme: keep the paper, dim it like a print in a dark room. Inverting
-   ink art turns a portrait into a photo negative. */
+/* Dark theme: hang the print in a frame instead of dimming it to grey. A
+   background-coloured mat with a hairline reads as a lit print on a dark wall;
+   inverting ink art would turn the portrait into a photo negative. */
 .dark .ink-art {
-  filter: brightness(0.76) contrast(1.04);
+  filter: brightness(0.93);
+}
+
+.dark .ink-hero {
+  border-bottom: 0;
+}
+
+.dark .ink-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border: clamp(8px, 1.6vw, 22px) solid var(--background);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 35%, transparent);
 }
 
 .ink-copy {
@@ -353,7 +503,16 @@ main {
 /* ---------- Prose (blog posts) ---------- */
 .prose {
   color: var(--foreground);
+  font-family: var(--font-prose);
   font-size: 1.0625rem;
+}
+
+[data-theme="sumi"] .prose {
+  font-size: 1.1875rem;
+}
+
+.prose :where(h2, h3) {
+  font-family: var(--font-display);
 }
 
 .prose :where(h2, h3) {
@@ -403,12 +562,12 @@ main {
 }
 
 .prose :where(a:hover) {
-  text-decoration-color: var(--foreground);
+  text-decoration-color: var(--accent);
 }
 
 .prose :where(blockquote) {
   margin-top: 1.5rem;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--accent);
   padding-left: 1rem;
   color: var(--muted);
   font-style: italic;
@@ -482,6 +641,10 @@ main {
     animation: none;
   }
 
+  .seal {
+    transition: none;
+  }
+
   .ink-layer {
     will-change: auto;
     transform: none !important;
@@ -499,7 +662,10 @@ main {
 
 /* ---------- Print (resume) ---------- */
 @media print {
-  :root {
+  /* Out-specifies .dark[data-theme=…] so a dark-mode visitor still prints black on white. */
+  :root,
+  html.dark[data-theme],
+  html[data-theme] {
     --background: #ffffff;
     --foreground: #000000;
     --muted: #444444;
@@ -521,6 +687,7 @@ main {
 
   header,
   footer,
+  .reading-progress,
   .no-print {
     display: none !important;
   }
@@ -539,4 +706,106 @@ main {
   section {
     break-inside: avoid;
   }
+}
+
+/* ---------- Seal (header mark) ---------- */
+.seal {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--background);
+  font-family: var(--font-naskh), "Geeza Pro", "Segoe UI", serif;
+  /* Meem is a small, low glyph: size it up and lift it to sit optically centred. */
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 0.2rem;
+  transform: rotate(-4deg);
+  transition: transform 0.25s ease;
+}
+
+a:hover > .seal {
+  transform: rotate(0deg);
+}
+
+/* ---------- Reading progress ---------- */
+.reading-progress {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  z-index: 39;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* ---------- Code blocks ---------- */
+.code-block {
+  margin-top: 1.5rem;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+}
+
+.code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.code-block pre {
+  margin: 0;
+}
+
+/* ---------- ATT&CK technique chips ---------- */
+.technique {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8rem;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.technique:hover,
+.technique[aria-current="true"] {
+  border-color: var(--accent);
+}
+
+.technique-id {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+/* ---------- Table of contents ---------- */
+.toc a {
+  display: block;
+  border-left: 1px solid var(--border);
+  padding: 0.3rem 0 0.3rem 0.85rem;
+  color: var(--muted);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.toc a:hover {
+  color: var(--foreground);
+}
+
+.toc a[aria-current="true"] {
+  border-left-color: var(--accent);
+  color: var(--foreground);
 }
